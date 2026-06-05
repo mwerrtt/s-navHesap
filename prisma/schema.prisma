@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+}
+
+enum CalculationStatus {
+  CAN_PASS
+  ALREADY_SAFE
+  IMPOSSIBLE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Course {
+  id            String        @id @default(cuid())
+  name          String
+  slug          String        @unique
+  projectWeight Int
+  midtermWeight Int
+  finalWeight   Int
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  calculations  Calculation[]
+}
+
+model Calculation {
+  id                   String            @id @default(cuid())
+  courseId             String
+  course               Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  midtermScore         Float
+  projectScore         Float
+  targetScore          Float
+  requiredFinalScore   Float
+  currentWeightedScore Float
+  status               CalculationStatus
+  createdAt            DateTime          @default(now())
+}

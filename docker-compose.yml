@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sinavhesap-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sinavhesap
+      POSTGRES_USER: sinavhesap_user
+      POSTGRES_PASSWORD: sinavhesap_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sinavhesap_user -d sinavhesap"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sinavhesap-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://sinavhesap_user:sinavhesap_password@postgres:5432/sinavhesap?schema=public
+      JWT_SECRET: sinavhesap-jwt-secret-change-in-production
+      NEXT_PUBLIC_APP_NAME: SınavHesap
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sinavhesap-migrate
+    environment:
+      DATABASE_URL: postgresql://sinavhesap_user:sinavhesap_password@postgres:5432/sinavhesap?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["sh", "-c", "npx prisma migrate deploy && npx tsx prisma/seed.ts"]
+    profiles:
+      - setup
+
+volumes:
+  postgres_data:
