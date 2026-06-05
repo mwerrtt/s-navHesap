@@ -43,7 +43,9 @@ girerek finalden kaç almaları gerektiğini hesaplamasını sağlar.
 Gerekli Final = (Hedef Not - Proje × ProjeOran - Vize × VizeOran) / FinalOran
 ```
 
-Örnek (NTP): Vize 50, Proje 70, Hedef 60 → `(60 - 70×0.30 - 50×0.30) / 0.40 = 62.50`
+Örnek (NTP): Vize 50, Proje 70, Hedef 60 → `(60 - 70×0.30 - 50×0.30) / 0.40 = 60.00`
+
+> Not: PostgreSQL host portu varsayılan olarak `5433` kullanılır (5432 meşgulse). `docker-compose.yml` içinden değiştirilebilir.
 
 ## Ekran Görüntüleri
 

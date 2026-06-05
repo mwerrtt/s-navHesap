@@ -46,7 +46,7 @@ export default async function HomePage() {
         <p>
           Örnek: Proje %30, Vize %30, Final %40 olan bir derste vize 50, proje
           70, hedef 60 girildiğinde → Gerekli Final = (60 - 70×0.30 - 50×0.30)
-          / 0.40 = <strong className="text-white/70">62.50</strong>
+          / 0.40 = <strong className="text-white/70">60.00</strong>
         </p>
       </div>
     </div>
