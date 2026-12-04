@@ -1,188 +1,194 @@
-# SınavHesap
+<div align="center">
 
-İzmir Ekonomi Üniversitesi Bilgisayar Programcılığı öğrencileri için final notu hesaplama uygulaması.
+<img src="assets/banner.svg" alt="SınavHesap — Know your target. Plan your final." width="100%" />
 
-Vize ve proje notlarını girerek, dersi geçmek için finalden kaç almanız gerektiğini anında hesaplayın.
+![Next.js](https://img.shields.io/badge/Next.js-15-111111?style=flat-square&logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-6-8B5CF6?style=flat-square&logo=prisma&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
 
-## Proje Amacı
+**Know what you need to score before your final exam.**
 
-Öğrencilerin ders değerlendirme ölçütlerine göre:
+[Overview](#overview) · [Calculation](#calculation) · [Getting started](#getting-started) · [Architecture](#architecture) · [Türkçe](#türkçe)
 
-- Ara sınav / vize notunu
-- Proje notunu
-- Hedef geçme notunu
-- Ders tipini
+</div>
 
-girerek finalden kaç almaları gerektiğini hesaplamasını sağlar.
+## Overview
 
-## Kullanılan Teknolojiler
+SınavHesap is a full-stack exam grade calculator designed for Computer Programming students at İzmir University of Economics. Enter a midterm score, a project score and a target grade, and calculate the final exam score needed based on the selected course's assessment weights.
 
-| Teknoloji | Kullanım |
-|-----------|----------|
-| Next.js 15 | Full-stack framework |
-| TypeScript | Tip güvenliği |
-| Tailwind CSS 4 | Styling |
-| PostgreSQL | Veritabanı |
-| Prisma | ORM |
-| Zod | Validasyon |
-| bcryptjs | Şifre hashleme |
-| jose | JWT oturum yönetimi |
-| Docker | Konteynerizasyon |
+The application interface is in Turkish. Its admin area manages courses and displays recorded calculation history.
 
-## Ders Değerlendirme Oranları
+## Features
 
-| Ders | Proje | Vize | Final |
-|------|-------|------|-------|
-| Nesne Tabanlı Programlama | %30 | %30 | %40 |
-| Görsel Programlama | %30 | %30 | %40 |
-| Veri Tabanı | %35 | %25 | %40 |
+<img src="assets/features.svg" alt="Weighted calculation, result classification, course management and calculation history" width="100%" />
 
-### Hesaplama Formülü
+- Weighted final score calculation with two-decimal rounding.
+- Result classification: feasible, already safe, or impossible to reach.
+- Configurable course assessment weights and active course selection.
+- Server-side input validation with Zod (scores from 0 to 100; weights totaling 100%).
+- Admin authentication using JWT sessions and bcrypt password hashing.
+- Persistent course and calculation records using Prisma and PostgreSQL.
+- Local Docker Compose configuration with migrations and seed data.
 
+## Calculation
+
+The required final score is calculated using fractional weights:
+
+```text
+Required final = (target − project × project weight − midterm × midterm weight)
+                 / final weight
 ```
-Gerekli Final = (Hedef Not - Proje × ProjeOran - Vize × VizeOran) / FinalOran
-```
 
-Örnek (NTP): Vize 50, Proje 70, Hedef 60 → `(60 - 70×0.30 - 50×0.30) / 0.40 = 60.00`
+### Default seeded courses
 
-> Not: PostgreSQL host portu varsayılan olarak `5433` kullanılır (5432 meşgulse). `docker-compose.yml` içinden değiştirilebilir.
+| Course | Project | Midterm | Final |
+| --- | ---: | ---: | ---: |
+| Object-Oriented Programming | 30% | 30% | 40% |
+| Visual Programming | 30% | 30% | 40% |
+| Database | 35% | 25% | 40% |
 
-## Ekran Görüntüleri
+### Example
 
-> Ana Sayfa
-> ![Ana Sayfa](./docs/screenshots/home.png)
+For a midterm score of 50, project score of 70 and target grade of 60, with weights of 30%, 30% and 40%:
 
-> Sonuç Kartı
-> ![Sonuç](./docs/screenshots/result.png)
+`(60 − 50 × 0.30 − 70 × 0.30) / 0.40 = 60.00`
 
-> Admin Dashboard
-> ![Admin](./docs/screenshots/admin.png)
+| Status | Meaning |
+| --- | --- |
+| `ALREADY_SAFE` | Required score ≤ 0 |
+| `CAN_PASS` | Required score > 0 and ≤ 100 |
+| `IMPOSSIBLE` | Required score > 100 |
 
-## Docker ile Çalıştırma (Önerilen)
+> [!NOTE]
+> This is an independent educational calculator, not an official university grade system. Confirm current course weights, minimum final exam requirements, rounding and other passing rules with your instructor. The current implementation assumes a positive final weight; zero-weight courses need additional validation before use.
+
+## Getting started
+
+### Option 1 — Docker Compose (local development)
 
 ```bash
-# Repoyu klonla
 git clone https://github.com/mwerrtt/s-navHesap.git
 cd s-navHesap
-
-# Tek komutla ayağa kaldır
 docker compose up --build
 ```
 
-Uygulama: http://localhost:3000
+Open <http://localhost:3000>. The app entrypoint applies migrations and seeds initial records.
 
-> Migration ve seed işlemleri uygulama başlarken otomatik çalışır.
+### Option 2 — Local development
 
-## Manuel Kurulum
-
-### Gereksinimler
-
-- Node.js 20+
-- PostgreSQL 16+
-- npm
-
-### Adımlar
+Requirements: Node.js 20+, npm, PostgreSQL 16 (or Docker for the database).
 
 ```bash
-# Repoyu klonla
 git clone https://github.com/mwerrtt/s-navHesap.git
 cd s-navHesap
-
-# Bağımlılıkları yükle
-npm install
-
-# Ortam değişkenlerini ayarla
+npm ci
 cp .env.example .env
+docker compose up -d postgres
+```
 
-# PostgreSQL'i başlat (Docker ile)
-docker compose up postgres -d
+When using the Compose database from your host, set the port in `.env`'s `DATABASE_URL` to **5433**, not 5432. For a separately installed database, use its actual connection details. Replace `JWT_SECRET` with a strong random value.
 
-# Migration
+```bash
 npm run db:migrate:deploy
-
-# Seed
 npm run db:seed
-
-# Geliştirme sunucusu
 npm run dev
 ```
 
-## Veritabanı Komutları
+Open <http://localhost:3000>.
+
+### Admin area and security
+
+The admin login is at `/admin/login`. The seed script (`prisma/seed.ts`) creates a known local demo account. Use it only in a disposable local environment.
+
+> [!WARNING]
+> Do not expose the default Compose configuration to the public internet. Replace the hard-coded seed password, existing seeded account credentials, database credentials and JWT secret before deployment. The seed script does not reset an existing user's password. Calculation records are stored in the database; avoid entering sensitive data. Review authentication, authorization and deployment security before public use.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Student interface] --> A[Next.js API routes]
+    D[Admin interface] --> H[JWT authentication]
+    H --> A
+    A --> V[Zod validation]
+    V --> G[Grade calculator]
+    V --> P[Prisma ORM]
+    G --> P
+    P --> DB[(PostgreSQL)]
+```
+
+| Layer | Technology |
+| --- | --- |
+| Web framework | Next.js 15 / React 19 |
+| Language | TypeScript 5 |
+| Styling | Tailwind CSS 4 |
+| Database | PostgreSQL 16 / Prisma 6 |
+| Validation | Zod |
+| Authentication | jose / bcryptjs |
+| Local orchestration | Docker Compose |
+
+### Pages and API
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Grade calculator |
+| `/about` | Project information |
+| `/admin/login` | Admin sign-in |
+| `/admin` | Admin dashboard |
+| `/admin/courses` | Course management |
+| `/admin/calculations` | Calculation history |
+| `GET /api/courses` | Active courses |
+| `POST /api/calculate` | Calculate and save a result |
+| `/api/admin/*` | Admin course and calculation endpoints |
+| `/api/auth/login`, `/api/auth/logout` | Authentication endpoints |
+
+### Repository structure
+
+```text
+s-navHesap/
+├── src/
+│   ├── app/                 # Pages, admin panel and API routes
+│   ├── components/          # Calculator, admin and UI components
+│   ├── lib/                 # Calculation, validation and authentication
+│   └── styles/              # Global styling
+├── prisma/                  # Schema, migrations and seed data
+├── assets/                  # README illustrations
+├── docker-compose.yml
+├── Dockerfile
+└── README.md
+```
+
+## Development
 
 ```bash
-# Prisma client oluştur
+npm run build
 npm run db:generate
-
-# Migration oluştur (geliştirme)
 npm run db:migrate
-
-# Migration uygula (production)
 npm run db:migrate:deploy
-
-# Seed verilerini yükle
 npm run db:seed
 ```
 
-## Admin Giriş Bilgileri
+The repository currently does not include a dedicated automated test suite. The graphics in this README are illustrations, not application screenshots. The setup and implementation are documented from the source code; no runtime verification or production deployment is claimed.
 
-| Alan | Değer |
-|------|-------|
-| URL | http://localhost:3000/admin/login |
-| E-posta | admin@sinavhesap.local |
-| Şifre | Admin123! |
+---
 
-## Sayfalar
+## Türkçe
 
-| Sayfa | Açıklama |
-|-------|----------|
-| `/` | Ana hesaplama sayfası |
-| `/about` | Uygulama hakkında |
-| `/admin/login` | Admin girişi |
-| `/admin` | Dashboard |
-| `/admin/courses` | Ders yönetimi (CRUD) |
-| `/admin/calculations` | Hesaplama geçmişi |
+**Finalden kaç alman gerektiğini sınavdan önce öğren.**
 
-## Proje Yapısı
+SınavHesap, İzmir Ekonomi Üniversitesi Bilgisayar Programcılığı öğrencileri için geliştirilmiş eğitim amaçlı bir not hesaplama uygulamasıdır. Vize, proje ve hedef notunu kullanarak seçilen dersin değerlendirme ağırlıklarına göre gereken final puanını hesaplar. Yönetim panelinden dersler ve değerlendirme oranları düzenlenebilir; hesaplama geçmişi PostgreSQL'de saklanır.
 
-```
-src/
-├── app/
-│   ├── page.tsx              # Ana sayfa
-│   ├── about/                # Hakkında
-│   ├── admin/
-│   │   ├── login/            # Admin giriş
-│   │   └── (panel)/          # Admin panel sayfaları
-│   └── api/                  # API routes
-├── components/
-│   ├── ui/                   # Temel UI bileşenleri
-│   ├── layout/               # Header, Footer
-│   ├── calculator/           # Hesaplama formu
-│   └── admin/                # Admin bileşenleri
-├── lib/
-│   ├── prisma.ts             # Prisma client
-│   ├── auth.ts               # Oturum yönetimi
-│   ├── grade-calculator.ts   # Not hesaplama mantığı
-│   └── validations.ts        # Zod şemaları
-└── styles/
-    └── globals.css           # Global stiller
+Yerelde çalıştırmak için Docker Compose kurulu olduğunda `docker compose up --build` komutunu kullan. Uygulama `http://localhost:3000` adresinde açılır. Manuel kurulumda Docker veritabanı için `.env` dosyasında 5433 portunu kullan. Varsayılan demo hesabı ve sırlar yalnızca yerel geliştirme içindir; canlı ortamda kullanılmamalıdır.
 
-prisma/
-├── schema.prisma             # Veritabanı şeması
-├── seed.ts                   # Seed verileri
-└── migrations/               # Migration dosyaları
-```
+Sonuçlar resmî geçme garantisi değildir. Güncel ders ağırlıklarını, final alt sınırını ve üniversitenin değerlendirme kurallarını ayrıca doğrula.
 
-## GitHub'a Push
+---
 
-```bash
-git init
-git remote add origin https://github.com/mwerrtt/s-navHesap.git
-git add .
-git commit -m "Initial full-stack exam grade calculator app"
-git branch -M main
-git push -u origin main
-```
+<div align="center">
 
-## Lisans
+Developed by [mwerrtt](https://github.com/mwerrtt) · Educational project
 
-Bu proje eğitim amaçlı geliştirilmiştir.
+</div>
